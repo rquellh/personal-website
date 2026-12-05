@@ -17,9 +17,11 @@ import { VideoPlayer } from '../windows/VideoPlayer';
 import { RollerCoasterTycoon } from '../windows/RollerCoasterTycoon';
 import { Pinball } from '../windows/Pinball';
 import { OregonTrail } from '../windows/OregonTrail';
+import { Projects } from '../windows/Projects';
+import { ProjectsReadme } from '../windows/ProjectsReadme';
 import type { WindowState } from './types';
 import userCardIcon from '../../assets/icons/user_card.png';
-import ieIcon from '../../assets/icons/internet_explorer.webp';
+import folderIcon from '../../assets/icons/directory_closed_cool-0.png';
 const BuddyHollyVideo = () => <VideoPlayer videoId="kemivUKb4f4" title="Buddy Holly - Weezer" />;
 const GoodTimesVideo = () => <VideoPlayer videoId="iqL1BLzn3qc" title="Good Times - Edie Brickell" />;
 const WelcomeVideo = () => <VideoPlayer videoId="7ob7EEr3t8k" title="Welcome" />;
@@ -103,6 +105,8 @@ const windowContent: Record<string, React.ComponentType> = {
   'roller-coaster-tycoon': RollerCoasterTycoon,
   'pinball': Pinball,
   'oregon-trail': OregonTrail,
+  'projects': Projects,
+  'projects-readme': ProjectsReadme,
 };
 
 function DesktopContent() {
@@ -123,6 +127,19 @@ function DesktopContent() {
     openWindow(windowConfig);
   };
 
+  const handleOpenProjects = () => {
+    openWindow({
+      id: 'projects',
+      title: 'Projects',
+      icon: folderIcon.src,
+      position: { x: 140, y: 60 },
+      size: { width: 500, height: 350 },
+      minSize: { width: 350, height: 250 },
+      isMinimized: false,
+      isMaximized: false,
+    });
+  };
+
   const handleOpenIE = () => {
     setShowIEError(true);
   };
@@ -135,6 +152,11 @@ function DesktopContent() {
             icon={userCardIcon.src}
             label="About Me"
             onDoubleClick={handleOpenAboutMe}
+          />
+          <DesktopIcon
+            icon={folderIcon.src}
+            label="Projects"
+            onDoubleClick={handleOpenProjects}
           />
         </IconGrid>
         <WindowContainer>
