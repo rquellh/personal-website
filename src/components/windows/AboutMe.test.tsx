@@ -1,5 +1,5 @@
-import { renderWithTheme, screen } from '../../test/test-utils';
-import { AboutMe } from './AboutMe';
+import { renderWithTheme, screen, userEvent } from '../../test/test-utils';
+import { AboutMe, READABLE_FONT_KEY } from './AboutMe';
 
 describe('AboutMe', () => {
   it('renders headshot image', () => {
@@ -35,5 +35,42 @@ describe('AboutMe', () => {
       'href',
       'https://www.linkedin.com/in/ryanquellhorst'
     );
+  });
+});
+
+describe('AboutMe readable font toggle', () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+      clear: () => store.clear(),
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('starts in the Windows 95 font', () => {
+    renderWithTheme(<AboutMe />);
+    expect(screen.getByRole('button', { name: /make easier to read/i })).toBeInTheDocument();
+  });
+
+  it('toggles the easy-read font and remembers the choice', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderWithTheme(<AboutMe />);
+    await user.click(screen.getByRole('button', { name: /make easier to read/i }));
+    expect(screen.getByRole('button', { name: /back to the 90s/i })).toBeInTheDocument();
+    expect(window.localStorage.getItem(READABLE_FONT_KEY)).toBe('true');
+
+    unmount();
+    renderWithTheme(<AboutMe />);
+    expect(screen.getByRole('button', { name: /back to the 90s/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /back to the 90s/i }));
+    expect(screen.getByRole('button', { name: /make easier to read/i })).toBeInTheDocument();
+    expect(window.localStorage.getItem(READABLE_FONT_KEY)).toBe('false');
   });
 });
